@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kadlint 플레이그라운드 — 한국 광고 카피 규정 검사기</title>
+<style>
+  :root {
+    --bg: #fafaf8;
+    --fg: #1a1a1a;
+    --muted: #6b6b6b;
+    --card: #ffffff;
+    --border: #e4e2dd;
+    --accent: #2f5d50;
+    --high: #c0392b;
+    --high-bg: #fdecea;
+    --medium: #b07d10;
+    --medium-bg: #fdf6e3;
+    --low: #2471a3;
+    --low-bg: #eaf2f8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181a;
+      --fg: #e8e6e3;
+      --muted: #9a9a9a;
+      --card: #1f2225;
+      --border: #33373b;
+      --accent: #7fbfae;
+      --high: #ff7b6b;
+      --high-bg: #3a2320;
+      --medium: #e5b567;
+      --medium-bg: #37301d;
+      --low: #7fb3d5;
+      --low-bg: #1f2d38;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", system-ui, sans-serif;
+    line-height: 1.6; padding: 2rem 1rem 4rem;
+  }
+  main { max-width: 46rem; margin: 0 auto; }
+  h1 { font-size: 1.6rem; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .tagline { color: var(--muted); font-size: 0.92rem; margin: 0.3rem 0 1rem; }
+  .disclaimer {
+    font-size: 0.82rem; color: var(--muted);
+    border: 1px solid var(--border); border-left: 3px solid var(--medium);
+    border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 1.4rem;
+    background: var(--card);
+  }
+  textarea {
+    width: 100%; min-height: 9rem; resize: vertical;
+    font: inherit; color: inherit;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 0.9rem 1rem; outline: none;
+  }
+  textarea:focus { border-color: var(--accent); }
+  .row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin: 0.8rem 0 1.6rem; }
+  label.domain { font-size: 0.86rem; color: var(--muted); display: flex; gap: 0.3rem; align-items: center; cursor: pointer; }
+  .status { font-size: 0.8rem; color: var(--muted); margin-left: auto; }
+  #preview {
+    white-space: pre-wrap; word-break: break-word;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 0.9rem 1rem; margin-bottom: 1.4rem; min-height: 2.5rem;
+  }
+  #preview:empty::before { content: "검사할 카피를 입력하면 결과가 여기에 표시됩니다."; color: var(--muted); font-size: 0.9rem; }
+  mark { border-radius: 4px; padding: 0.05em 0.15em; font-weight: 600; color: inherit; }
+  mark.high { background: var(--high-bg); box-shadow: inset 0 -2px 0 var(--high); }
+  mark.medium { background: var(--medium-bg); box-shadow: inset 0 -2px 0 var(--medium); }
+  mark.low { background: var(--low-bg); box-shadow: inset 0 -2px 0 var(--low); }
+  .summary { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.9rem; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 0.9rem 1rem; margin-bottom: 0.8rem;
+  }
+  .card .head { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+  .badge {
+    font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em;
+    border-radius: 99px; padding: 0.1rem 0.55rem;
+  }
+  .badge.high { color: var(--high); background: var(--high-bg); }
+  .badge.medium { color: var(--medium); background: var(--medium-bg); }
+  .badge.low { color: var(--low); background: var(--low-bg); }
+  .card .match { font-weight: 700; }
+  .card .rule-id { color: var(--muted); font-size: 0.78rem; margin-left: auto; }
+  .card .violation { font-size: 0.9rem; margin-top: 0.25rem; }
+  .card .basis { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+  .card .msg { font-size: 0.85rem; margin-top: 0.4rem; }
+  .card .alts { font-size: 0.85rem; margin-top: 0.4rem; }
+  .card .alts b { color: var(--accent); }
+  .card .note { font-size: 0.8rem; color: var(--low); margin-top: 0.3rem; }
+  footer { margin-top: 2.5rem; font-size: 0.78rem; color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1><span>kadlint</span> 플레이그라운드</h1>
+  <p class="tagline">화장품·건강기능식품 광고 카피의 금지 표현을 근거 조항·심각도·대체 표현과 함께 검사합니다.</p>
+  <div class="disclaimer">
+    이 도구는 <strong>법률 자문이 아닙니다</strong>. 규칙 사전에 없는 표현은 탐지되지 않을 수 있으며(false negative),
+    광고 표현의 최종 법적 책임은 광고주에게 있습니다. 중요한 카피는 반드시 전문가 검토를 거치세요.
+  </div>
+
+  <textarea id="input" placeholder="예) 여드름 치료에 탁월! 피부과 의사 추천, 오늘만 특가 90% 할인" spellcheck="false"></textarea>
+  <div class="row">
+    <label class="domain"><input type="checkbox" data-domain="cosmetics" checked> 화장품</label>
+    <label class="domain"><input type="checkbox" data-domain="health_food" checked> 건강기능식품</label>
+    <label class="domain"><input type="checkbox" data-domain="common" checked> 공통</label>
+    <span class="status" id="status">규칙 로딩 중…</span>
+  </div>
+
+  <div id="preview"></div>
+  <div class="summary" id="summary"></div>
+  <div id="cards"></div>
+
+  <footer>
+    kadlint v0.1.0 · MIT License ·
+    <a href="https://github.com/feelyday/kadlint">GitHub</a> ·
+    규칙 출처: 화장품법·건강기능식품법·표시광고법 및 식약처 가이드라인
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* file:// 등에서 data/*.json fetch가 실패할 때 쓰는 핵심 규칙 폴백 */
+  var FALLBACK_RULES = [
+    { id: 'pg-001', domain: 'cosmetics', pattern: '여드름', pattern_type: 'literal', violation: '의약품 오인 표현(질병명)', legal_basis: '화장품법 제13조제1항제1호', severity: 'high', message: "화장품 광고에서 '여드름'은 의약품 오인 우려 표현입니다.", alternatives: ['피지 케어', '트러블 케어(실증자료 보유 시)'], exceptions: [] },
+    { id: 'pg-002', domain: 'cosmetics', pattern: '아토피', pattern_type: 'literal', violation: '의약품 오인 표현(질병명)', legal_basis: '화장품법 제13조제1항제1호', severity: 'high', message: "화장품 광고에서 '아토피'는 사용할 수 없는 질병명입니다.", alternatives: ['피부 장벽 케어', '건조함 완화'], exceptions: [] },
+    { id: 'pg-003', domain: 'cosmetics', pattern: '살균|소독|멸균', pattern_type: 'regex', violation: '의약품(의약외품) 오인 표현', legal_basis: '화장품법 제13조제1항제1호', severity: 'high', message: "'살균·소독'은 의약외품·의약품의 효능으로, 화장품 광고에 쓸 수 없습니다.", alternatives: ['세정', '깨끗하게 씻어냄'], exceptions: [] },
+    { id: 'pg-004', domain: 'cosmetics', pattern: '(여드름|아토피|주름|기미)[가-힣\\s]{0,6}(치료|완치|예방)', pattern_type: 'regex', violation: '질병 치료·예방 표방', legal_basis: '화장품법 제13조제1항제1호', severity: 'high', message: '질병의 치료·예방을 표방하는 표현은 금지됩니다.', alternatives: ['피부 결 정돈', '보습 케어'], exceptions: [] },
+    { id: 'pg-005', domain: 'cosmetics', pattern: '(의사|약사|한의사|피부과|병원)[가-힣\\s]{0,8}(추천|개발|처방|인증)', pattern_type: 'regex', violation: '의료인 추천·보증 표현', legal_basis: '화장품법 시행규칙 별표5', severity: 'high', message: '의사 등 의료인의 지정·공인·추천 표방 광고는 금지됩니다.', alternatives: ['피부 저자극 테스트 완료(실증 시)'], exceptions: [] },
+    { id: 'pg-006', domain: 'cosmetics', pattern: '탈모\\s*(방지|예방|치료|개선)', pattern_type: 'regex', violation: '의약품 오인 표현', legal_basis: '화장품법 제13조제1항제1호', severity: 'high', message: "일반 화장품은 '탈모 방지'를 표방할 수 없습니다(기능성 심사 필요).", alternatives: ['탈모 증상 완화 기능성화장품(심사·보고 시)'], exceptions: [] },
+    { id: 'pg-007', domain: 'health_food', pattern: '면역력?\\s*(강화|증진|향상)', pattern_type: 'regex', violation: '기능성 오인 우려 표현', legal_basis: '건강기능식품법 제18조', severity: 'high', message: '인정받지 않은 기능성(면역력 강화)을 표방하면 부당 광고입니다.', alternatives: ['면역 기능 유지에 도움(기능성 인정 시 인정 문구 그대로)'], exceptions: [] },
+    { id: 'pg-008', domain: 'health_food', pattern: '(당뇨|고혈압|암|질염|아토피)[가-힣\\s]{0,6}(예방|치료|완화|개선)', pattern_type: 'regex', violation: '질병 예방·치료 표방', legal_basis: '건강기능식품법 제18조제1항제1호', severity: 'high', message: '식품·건강기능식품은 질병의 예방·치료 효능을 표방할 수 없습니다.', alternatives: ['건강한 생활 습관과 함께'], exceptions: [] },
+    { id: 'pg-009', domain: 'health_food', pattern: '다이어트\\s*(보조제|식품|효과)|지방\\s*(분해|연소)', pattern_type: 'regex', violation: '체지방 감소 기능성 오인', legal_basis: '건강기능식품법 제18조', severity: 'medium', message: '체지방 감소 기능성을 인정받지 않은 제품의 다이어트 효과 표방은 부당 광고입니다.', alternatives: ['체지방 감소에 도움(기능성 인정 시)'], exceptions: [] },
+    { id: 'pg-010', domain: 'common', pattern: '(판매|매출|브랜드|리뷰)\\s*1\\s*위|No\\.?\\s*1', pattern_type: 'regex', violation: '객관적 실증 필요 표현(1위)', legal_basis: '표시광고법 제3조제1항제1호', severity: 'medium', message: "'1위'는 조사기관·기간·범위를 명시하고 실증하지 않으면 거짓·과장 광고입니다.", alternatives: ['○○ 조사 기준 1위(조사기관·기간 명시)'], exceptions: [] },
+    { id: 'pg-011', domain: 'common', pattern: '(오늘|단\\s*하루)\\s*만?\\s*(특가|할인|세일)', pattern_type: 'regex', violation: '가격 기만(허위 기간 한정)', legal_basis: '표시광고법 제3조제1항제1호', severity: 'medium', message: '상시 판매 가격을 기간 한정 특가처럼 표시하면 기만 광고입니다.', alternatives: ['실제 판매 기간을 명시한 프로모션'], exceptions: [] },
+    { id: 'pg-012', domain: 'common', pattern: '100\\s*[%％]\\s*(만족|효과|천연|완치)', pattern_type: 'regex', violation: '절대적 표현', legal_basis: '표시광고법 제3조제1항제1호', severity: 'medium', message: "'100%'류의 절대적 표현은 객관적 실증 없이는 부당 광고입니다.", alternatives: ['사용자 만족도 ○○%(조사 개요 명시)'], exceptions: [] }
+  ];
+
+  var SEP_CLASS = '[\\s\\u00B7\\u318D\\u30FB\\u2010-\\u2015\\u2212-]';
+  var SEP_RE = /[\s·ㆍ・‐-―−-]/g;
+  var SEV_RANK = { low: 0, medium: 1, high: 2 };
+  var SEV_KO = { high: '높음', medium: '중간', low: '낮음' };
+
+  var rules = [];
+  var regexCache = {};
+
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function stripSep(s) { return s.replace(SEP_RE, ''); }
+
+  function compile(rule) {
+    var key = rule.pattern_type + ':' + rule.pattern;
+    if (regexCache[key]) { regexCache[key].lastIndex = 0; return regexCache[key]; }
+    var src;
+    if (rule.pattern_type === 'regex') src = rule.pattern;
+    else src = stripSep(rule.pattern).split('').map(escapeRe).join(SEP_CLASS + '*');
+    var re = new RegExp(src, 'gu');
+    regexCache[key] = re;
+    return re;
+  }
+
+  function lint(text, domains) {
+    var raw = [];
+    rules.forEach(function (rule) {
+      if (domains.indexOf(rule.domain) === -1) return;
+      var re;
+      try { re = compile(rule); } catch (e) { return; }
+      re.lastIndex = 0;
+      var m;
+      while ((m = re.exec(text)) !== null) {
+        if (m[0].length === 0) { re.lastIndex += 1; continue; }
+        raw.push({ rule: rule, match: m[0], index: m.index });
+      }
+    });
+    /* 겹치는 매치는 더 긴 매치 우선 */
+    raw.sort(function (a, b) {
+      return b.match.length - a.match.length || a.index - b.index ||
+        SEV_RANK[b.rule.severity] - SEV_RANK[a.rule.severity];
+    });
+    var kept = [];
+    raw.forEach(function (c) {
+      var s = c.index, e = c.index + c.match.length;
+      var clash = kept.some(function (k) { return s < k.index + k.match.length && k.index < e; });
+      if (!clash) kept.push(c);
+    });
+    kept.sort(function (a, b) { return a.index - b.index; });
+    /* 예외 문맥 → low 강등 */
+    return kept.map(function (c) {
+      var severity = c.rule.severity, note = null;
+      var win = stripSep(text.slice(Math.max(0, c.index - 80), c.index + c.match.length + 80));
+      (c.rule.exceptions || []).some(function (ex) {
+        var needle = stripSep(ex);
+        if (needle && win.indexOf(needle) !== -1) {
+          if (severity !== 'low') { severity = 'low'; note = '예외 문맥 감지: ' + ex; }
+          return true;
+        }
+        return false;
+      });
+      return { rule: c.rule, match: c.match, index: c.index, severity: severity, note: note };
+    });
+  }
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function render() {
+    var text = document.getElementById('input').value;
+    var domains = [];
+    document.querySelectorAll('input[data-domain]').forEach(function (cb) {
+      if (cb.checked) domains.push(cb.getAttribute('data-domain'));
+    });
+    var preview = document.getElementById('preview');
+    var summary = document.getElementById('summary');
+    var cards = document.getElementById('cards');
+    if (!text.trim()) { preview.innerHTML = ''; summary.textContent = ''; cards.innerHTML = ''; return; }
+
+    var findings = lint(text, domains);
+
+    /* 하이라이트 */
+    var html = '', cursor = 0;
+    findings.forEach(function (f) {
+      html += esc(text.slice(cursor, f.index));
+      html += '<mark class="' + f.severity + '">' + esc(f.match) + '</mark>';
+      cursor = f.index + f.match.length;
+    });
+    html += esc(text.slice(cursor));
+    preview.innerHTML = html;
+
+    /* 요약 */
+    var counts = { high: 0, medium: 0, low: 0 };
+    findings.forEach(function (f) { counts[f.severity] += 1; });
+    summary.textContent = findings.length === 0
+      ? '위반 표현이 발견되지 않았습니다. (탐지되지 않았다고 적법을 보장하지는 않습니다)'
+      : '총 ' + findings.length + '건 발견 — 높음 ' + counts.high + ' · 중간 ' + counts.medium + ' · 낮음 ' + counts.low;
+
+    /* 규칙 카드 */
+    cards.innerHTML = findings.map(function (f) {
+      var r = f.rule;
+      return '<div class="card">' +
+        '<div class="head">' +
+          '<span class="badge ' + f.severity + '">' + SEV_KO[f.severity] + '</span>' +
+          '<span class="match">&lsquo;' + esc(f.match) + '&rsquo;</span>' +
+          '<span class="rule-id">' + esc(r.id) + ' · ' + esc(r.domain) + '</span>' +
+        '</div>' +
+        '<div class="violation">' + esc(r.violation) + '</div>' +
+        '<div class="basis">근거: ' + esc(r.legal_basis) + '</div>' +
+        '<div class="msg">' + esc(r.message) + '</div>' +
+        (r.alternatives && r.alternatives.length
+          ? '<div class="alts"><b>대체 표현</b> ' + r.alternatives.map(esc).join(' · ') + '</div>' : '') +
+        (f.note ? '<div class="note">' + esc(f.note) + '</div>' : '') +
+      '</div>';
+    }).join('');
+  }
+
+  function loadDictionaries() {
+    var files = ['cosmetics', 'health_food', 'common'];
+    var status = document.getElementById('status');
+    Promise.all(files.map(function (name) {
+      return fetch('../data/' + name + '.json')
+        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+        .then(function (d) {
+          return d.rules.map(function (r) { r.domain = name; return r; });
+        });
+    })).then(function (lists) {
+      rules = lists.reduce(function (a, b) { return a.concat(b); }, []);
+      status.textContent = '규칙 ' + rules.length + '개 로드됨';
+      render();
+    }).catch(function () {
+      rules = FALLBACK_RULES;
+      status.textContent = '사전 로드 실패 — 핵심 규칙 ' + rules.length + '개(폴백)로 동작 중';
+      render();
+    });
+  }
+
+  document.getElementById('input').addEventListener('input', render);
+  document.querySelectorAll('input[data-domain]').forEach(function (cb) {
+    cb.addEventListener('change', render);
+  });
+  loadDictionaries();
+})();
+</script>
+</body>
+</html>

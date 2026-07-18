@@ -1,0 +1,57 @@
+{
+  "name": "kadlint",
+  "version": "0.1.0",
+  "description": "Korean ad-compliance linter for cosmetics and health-food marketing copy — detects prohibited claims with legal basis, severity, and safer alternatives.",
+  "license": "MIT",
+  "author": "Jungkyun Lim <feelyday@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feelyday/kadlint"
+  },
+  "keywords": [
+    "korean",
+    "compliance",
+    "linter",
+    "cosmetics",
+    "health-food",
+    "advertising",
+    "mcp"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "kadlint": "dist/cli.js",
+    "kadlint-mcp": "dist/mcp.js"
+  },
+  "files": [
+    "dist",
+    "data",
+    "!data/_needs_review.json"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^2.0.0"
+  }
+}
