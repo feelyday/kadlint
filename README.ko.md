@@ -2,6 +2,10 @@
 
 > 화장품·건강기능식품 마케팅 카피를 위한 한국 광고 규정 린터 — 금지 표현을 근거 조항·심각도·대체 표현과 함께 탐지합니다.
 
+[![npm version](https://img.shields.io/npm/v/kadlint.svg)](https://www.npmjs.com/package/kadlint)
+[![CI](https://github.com/feelyday/kadlint/actions/workflows/ci.yml/badge.svg)](https://github.com/feelyday/kadlint/actions/workflows/ci.yml)
+[![license](https://img.shields.io/npm/l/kadlint.svg)](./LICENSE)
+
 [English README](./README.md)
 
 ## 왜 필요한가
