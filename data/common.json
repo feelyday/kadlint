@@ -657,7 +657,7 @@
     },
     {
       "id": "com-042",
-      "pattern": "무료|공짜|0\\s*원",
+      "pattern": "무료|공짜|(?<![0-9,])0\\s*원",
       "pattern_type": "regex",
       "violation": "기만적 광고(무료 표방 후 조건 은폐) 주의",
       "legal_basis": "표시광고법 제3조제1항제2호; 시행령 제3조제2항; 부당한 표시·광고행위의 유형 및 기준 지정고시 II.17.가",
@@ -886,8 +886,8 @@
     },
     {
       "id": "com-056",
-      "pattern": "최초",
-      "pattern_type": "literal",
+      "pattern": "최초(?!본)",
+      "pattern_type": "regex",
       "violation": "절대적·배타적 표현(거짓·과장 광고)",
       "legal_basis": "표시광고법 제3조제1항제1호, 제5조제1항; 부당한 표시·광고행위의 유형 및 기준 지정고시 II.15.나",
       "severity": "medium",
