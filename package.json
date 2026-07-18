@@ -1,6 +1,7 @@
 {
   "name": "kadlint",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "mcpName": "io.github.feelyday/kadlint",
   "description": "Korean ad-compliance linter for cosmetics and health-food marketing copy — detects prohibited claims with legal basis, severity, and safer alternatives.",
   "license": "MIT",
   "author": "Jungkyun Lim <feelyday@gmail.com>",

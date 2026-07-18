@@ -1,10 +1,11 @@
 import { execFileSync, execFileSync as exec } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const PKG_VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 const CLI = join(ROOT, 'dist', 'cli.js');
 const FIXTURES = join(ROOT, 'tests', 'fixtures');
 
@@ -97,7 +98,7 @@ describe('CLI (실제 프로세스 실행)', () => {
   it('--version과 --help가 동작한다', () => {
     const v = runCli(['--version']);
     expect(v.status).toBe(0);
-    expect(v.stdout.trim()).toBe('0.1.0');
+    expect(v.stdout.trim()).toBe(PKG_VERSION);
     const h = runCli(['--help']);
     expect(h.status).toBe(0);
     expect(h.stdout).toContain('Usage');

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/dist/mcpb-manifest.schema.json",
+  "manifest_version": "0.3",
+  "name": "kadlint",
+  "display_name": "kadlint — Korean Ad Compliance Linter",
+  "version": "0.1.1",
+  "description": "Korean ad-compliance linter for cosmetics and health-food marketing copy — detects prohibited claims with legal basis, severity, and safer alternatives.",
+  "author": {
+    "name": "Jungkyun Lim",
+    "email": "feelyday@gmail.com",
+    "url": "https://github.com/feelyday/kadlint"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feelyday/kadlint"
+  },
+  "homepage": "https://github.com/feelyday/kadlint",
+  "license": "MIT",
+  "keywords": [
+    "korean",
+    "compliance",
+    "linter",
+    "cosmetics",
+    "health-food",
+    "advertising",
+    "mcp"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "dist/mcp.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/mcp.js"]
+    }
+  },
+  "tools": [
+    {
+      "name": "check_ad_copy",
+      "description": "Checks Korean marketing copy for advertising-law compliance. Input: text (required), domain (optional: cosmetics | health-food)."
+    }
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  },
+  "user_config": {}
+}

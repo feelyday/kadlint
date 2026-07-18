@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.feelyday/kadlint",
+  "description": "Korean ad-compliance linter for cosmetics and health-food marketing copy — detects prohibited claims with legal basis, severity, and safer alternatives.",
+  "repository": {
+    "url": "https://github.com/feelyday/kadlint",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "kadlint",
+      "version": "0.1.1",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "-p",
+          "value": "kadlint@0.1.1"
+        },
+        {
+          "type": "positional",
+          "value": "kadlint-mcp"
+        }
+      ]
+    }
+  ]
+}
